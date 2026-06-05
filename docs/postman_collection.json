@@ -1,0 +1,1248 @@
+{
+  "info": {
+    "_postman_id": "n703-cidade-clima-api-v2",
+    "name": "N703 — Cidade & Clima API",
+    "description": "# Coleção de Testes — cidade-clima-api\n\nAPI REST desenvolvida em **Java Spring Boot** para a disciplina de **Técnicas de Integração de Sistemas (N703)**.\n\n## Endpoints cobertos\n| Endpoint | Método | Descrição |\n|----------|--------|-----------|\n| `/api/v1/health` | GET | Health check da aplicação |\n| `/api/v1/clima/{nome_cidade}` | GET | Dados climáticos de uma cidade |\n| `/api/v1/cidades/{sigla_uf}` | GET | Lista cidades de um estado |\n\n## Como usar\n1. Importe esta coleção no Postman\n2. Crie um **environment** com a variável `base_url = http://localhost:3000`\n3. Inicie a API com `mvn spring-boot:run`\n4. Execute as requests — os testes automatizados validarão as respostas\n\n## APIs Externas Integradas\n- **BrasilAPI CPTEC** — busca de cidade + estado\n- **BrasilAPI IBGE** — municípios por estado\n- **Open-Meteo Geocoding** — coordenadas geográficas\n- **Open-Meteo Forecast** — temperatura e condição climática",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string",
+      "description": "URL base da API. Altere conforme o ambiente (localhost, staging, produção)."
+    }
+  ],
+  "item": [
+    {
+      "name": "🏥 Health Check",
+      "description": "Verifica a saúde e disponibilidade da API.",
+      "item": [
+        {
+          "name": "✅ GET /health — Serviço saudável",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type deve ser application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "",
+                  "pm.test('Corpo deve conter campo status', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status');",
+                  "});",
+                  "",
+                  "pm.test('status deve ser \"healthy\"', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.status).to.eql('healthy');",
+                  "});",
+                  "",
+                  "pm.test('Corpo deve conter campo versao', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('versao');",
+                  "});",
+                  "",
+                  "pm.test('Corpo deve conter campo timestamp', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('timestamp');",
+                  "});",
+                  "",
+                  "pm.test('Tempo de resposta abaixo de 2000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/health",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "health"]
+            },
+            "description": "Verifica se a API está no ar e respondendo corretamente.\n\n**Resposta esperada (HTTP 200):**\n```json\n{\n  \"status\": \"healthy\",\n  \"versao\": \"1.0.0\",\n  \"timestamp\": \"2025-03-15T14:30:00Z\"\n}\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK — API saudável",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/health",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "health"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "body": "{\n  \"status\": \"healthy\",\n  \"versao\": \"1.0.0\",\n  \"timestamp\": \"2025-03-15T14:30:00Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "🌤️ Clima — Cenários de Sucesso",
+      "description": "Testes de sucesso para o endpoint de dados climáticos. Cidades reais brasileiras com resposta HTTP 200.",
+      "item": [
+        {
+          "name": "✅ GET /clima/Fortaleza — CE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type deve ser application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "",
+                  "pm.test('Resposta deve conter campo nome', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('nome');",
+                  "});",
+                  "",
+                  "pm.test('nome deve ser Fortaleza', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.nome).to.eql('Fortaleza');",
+                  "});",
+                  "",
+                  "pm.test('Resposta deve conter campo estado', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('estado');",
+                  "    pm.expect(json.estado).to.eql('CE');",
+                  "});",
+                  "",
+                  "pm.test('Resposta deve conter objeto clima', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('clima');",
+                  "    pm.expect(json.clima).to.be.an('object');",
+                  "});",
+                  "",
+                  "pm.test('clima deve ter temperatura_min e temperatura_max', function () {",
+                  "    const clima = pm.response.json().clima;",
+                  "    pm.expect(clima).to.have.property('temperatura_min');",
+                  "    pm.expect(clima).to.have.property('temperatura_max');",
+                  "});",
+                  "",
+                  "pm.test('temperatura_min deve ser número', function () {",
+                  "    const clima = pm.response.json().clima;",
+                  "    pm.expect(clima.temperatura_min).to.be.a('number');",
+                  "});",
+                  "",
+                  "pm.test('temperatura_max deve ser número', function () {",
+                  "    const clima = pm.response.json().clima;",
+                  "    pm.expect(clima.temperatura_max).to.be.a('number');",
+                  "});",
+                  "",
+                  "pm.test('temperatura_max deve ser >= temperatura_min', function () {",
+                  "    const clima = pm.response.json().clima;",
+                  "    pm.expect(clima.temperatura_max).to.be.at.least(clima.temperatura_min);",
+                  "});",
+                  "",
+                  "pm.test('clima deve ter campo condicao', function () {",
+                  "    const clima = pm.response.json().clima;",
+                  "    pm.expect(clima).to.have.property('condicao');",
+                  "    pm.expect(clima.condicao).to.be.a('string');",
+                  "});",
+                  "",
+                  "pm.test('clima deve ter unidades.temperatura', function () {",
+                  "    const clima = pm.response.json().clima;",
+                  "    pm.expect(clima).to.have.property('unidades');",
+                  "    pm.expect(clima.unidades).to.have.property('temperatura');",
+                  "});",
+                  "",
+                  "pm.test('Resposta deve conter campo consultado_em', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('consultado_em');",
+                  "});",
+                  "",
+                  "pm.test('Tempo de resposta abaixo de 5000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/clima/Fortaleza",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clima", "Fortaleza"]
+            },
+            "description": "Busca dados climáticos de **Fortaleza - CE**.\n\nIntegrações acionadas:\n1. BrasilAPI CPTEC → confirma cidade + estado\n2. Open-Meteo Geocoding → obtém lat/lng de Fortaleza\n3. Open-Meteo Forecast → retorna temperatura e condição\n\n**Resposta esperada (HTTP 200):**\n```json\n{\n  \"nome\": \"Fortaleza\",\n  \"estado\": \"CE\",\n  \"clima\": {\n    \"temperatura_min\": 24.0,\n    \"temperatura_max\": 32.0,\n    \"condicao\": \"Parcialmente nublado\",\n    \"unidades\": { \"temperatura\": \"°C\" }\n  },\n  \"consultado_em\": \"2025-03-15T14:30:00Z\"\n}\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK — Fortaleza CE",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/clima/Fortaleza",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "clima", "Fortaleza"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"nome\": \"Fortaleza\",\n  \"estado\": \"CE\",\n  \"clima\": {\n    \"temperatura_min\": 24.0,\n    \"temperatura_max\": 32.0,\n    \"condicao\": \"Parcialmente nublado\",\n    \"unidades\": {\n      \"temperatura\": \"°C\"\n    }\n  },\n  \"consultado_em\": \"2025-03-15T14:30:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "✅ GET /clima/São Paulo — SP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Resposta deve conter cidade São Paulo', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.nome).to.eql('São Paulo');",
+                  "});",
+                  "",
+                  "pm.test('Estado deve ser SP', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.estado).to.eql('SP');",
+                  "});",
+                  "",
+                  "pm.test('Objeto clima deve estar presente', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('clima');",
+                  "});",
+                  "",
+                  "pm.test('Tempo de resposta abaixo de 5000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/clima/São Paulo",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clima", "São Paulo"]
+            },
+            "description": "Busca dados climáticos de **São Paulo - SP**. Testa suporte a nomes com espaço e caracteres especiais (ã)."
+          },
+          "response": [
+            {
+              "name": "200 OK — São Paulo SP",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/clima/São Paulo",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "clima", "São Paulo"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"nome\": \"São Paulo\",\n  \"estado\": \"SP\",\n  \"clima\": {\n    \"temperatura_min\": 15.0,\n    \"temperatura_max\": 26.0,\n    \"condicao\": \"Nublado\",\n    \"unidades\": {\n      \"temperatura\": \"°C\"\n    }\n  },\n  \"consultado_em\": \"2025-03-15T14:30:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "✅ GET /clima/Rio de Janeiro — RJ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Estado deve ser RJ', function () {",
+                  "    pm.expect(pm.response.json().estado).to.eql('RJ');",
+                  "});",
+                  "",
+                  "pm.test('Objeto clima deve estar presente', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('clima');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/clima/Rio de Janeiro",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clima", "Rio de Janeiro"]
+            },
+            "description": "Busca dados climáticos de **Rio de Janeiro - RJ**."
+          },
+          "response": []
+        },
+        {
+          "name": "✅ GET /clima/Manaus — AM",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Estado deve ser AM', function () {",
+                  "    pm.expect(pm.response.json().estado).to.eql('AM');",
+                  "});",
+                  "",
+                  "pm.test('temperatura_min esperada para clima amazônico > 20°C', function () {",
+                  "    const clima = pm.response.json().clima;",
+                  "    pm.expect(clima.temperatura_min).to.be.above(20);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/clima/Manaus",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clima", "Manaus"]
+            },
+            "description": "Busca dados climáticos de **Manaus - AM**. Testa clima amazônico com altas temperaturas mínimas esperadas."
+          },
+          "response": []
+        },
+        {
+          "name": "✅ GET /clima/Brasília — DF",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Estado deve ser DF', function () {",
+                  "    pm.expect(pm.response.json().estado).to.eql('DF');",
+                  "});",
+                  "",
+                  "pm.test('Objeto clima deve estar presente', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('clima');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/clima/Brasília",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clima", "Brasília"]
+            },
+            "description": "Busca dados climáticos de **Brasília - DF**. Testa caracteres acentuados no path (í)."
+          },
+          "response": []
+        },
+        {
+          "name": "✅ GET /clima/Salvador — BA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Estado deve ser BA', function () {",
+                  "    pm.expect(pm.response.json().estado).to.eql('BA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/clima/Salvador",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clima", "Salvador"]
+            },
+            "description": "Busca dados climáticos de **Salvador - BA**."
+          },
+          "response": []
+        },
+        {
+          "name": "✅ GET /clima/Curitiba — PR",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Estado deve ser PR', function () {",
+                  "    pm.expect(pm.response.json().estado).to.eql('PR');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/clima/Curitiba",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clima", "Curitiba"]
+            },
+            "description": "Busca dados climáticos de **Curitiba - PR**."
+          },
+          "response": []
+        },
+        {
+          "name": "✅ GET /clima/Belo Horizonte — MG",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Estado deve ser MG', function () {",
+                  "    pm.expect(pm.response.json().estado).to.eql('MG');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/clima/Belo Horizonte",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clima", "Belo Horizonte"]
+            },
+            "description": "Busca dados climáticos de **Belo Horizonte - MG**."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "❌ Clima — Cenários de Erro",
+      "description": "Testes de erro para o endpoint de dados climáticos. Valida os códigos HTTP e os códigos de erro da API.",
+      "item": [
+        {
+          "name": "❌ GET /clima/X — 400 Nome inválido (1 char)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Corpo deve conter código de erro NOME_INVALIDO', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.codigo).to.eql('NOME_INVALIDO');",
+                  "});",
+                  "",
+                  "pm.test('Corpo deve conter campo mensagem', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('mensagem');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/clima/X",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clima", "X"]
+            },
+            "description": "Testa validação de nome com **menos de 2 caracteres**.\n\n**Erro esperado (HTTP 400):**\n```json\n{\n  \"codigo\": \"NOME_INVALIDO\",\n  \"mensagem\": \"Nome da cidade deve ter pelo menos 2 caracteres\"\n}\n```"
+          },
+          "response": [
+            {
+              "name": "400 Bad Request — NOME_INVALIDO",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/clima/X",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "clima", "X"]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"codigo\": \"NOME_INVALIDO\",\n  \"mensagem\": \"Nome da cidade deve ter pelo menos 2 caracteres\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "❌ GET /clima/A — 400 Nome inválido (1 char)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Código de erro deve ser NOME_INVALIDO', function () {",
+                  "    pm.expect(pm.response.json().codigo).to.eql('NOME_INVALIDO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/clima/A",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clima", "A"]
+            },
+            "description": "Segundo teste de nome inválido com apenas 1 caractere."
+          },
+          "response": []
+        },
+        {
+          "name": "❌ GET /clima/CidadeInexistente — 404 Não encontrada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Código de erro deve ser CIDADE_NAO_ENCONTRADA', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.codigo).to.eql('CIDADE_NAO_ENCONTRADA');",
+                  "});",
+                  "",
+                  "pm.test('Corpo deve conter campo mensagem', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('mensagem');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/clima/CidadeInexistente",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clima", "CidadeInexistente"]
+            },
+            "description": "Testa cidade que não existe no banco do CPTEC.\n\n**Erro esperado (HTTP 404):**\n```json\n{\n  \"codigo\": \"CIDADE_NAO_ENCONTRADA\",\n  \"mensagem\": \"Cidade 'CidadeInexistente' não encontrada\"\n}\n```"
+          },
+          "response": [
+            {
+              "name": "404 Not Found — CIDADE_NAO_ENCONTRADA",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/clima/CidadeInexistente",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "clima", "CidadeInexistente"]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"codigo\": \"CIDADE_NAO_ENCONTRADA\",\n  \"mensagem\": \"Cidade 'CidadeInexistente' não encontrada\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "❌ GET /clima/XYZ123 — 404 Nome fictício",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Código de erro deve ser CIDADE_NAO_ENCONTRADA', function () {",
+                  "    pm.expect(pm.response.json().codigo).to.eql('CIDADE_NAO_ENCONTRADA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/clima/XYZ123",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clima", "XYZ123"]
+            },
+            "description": "Outro teste de cidade inexistente com nome alfanumérico inválido."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🏙️ Cidades — Cenários de Sucesso",
+      "description": "Testes de sucesso para o endpoint de listagem de cidades por estado. Cobre todos os estados brasileiros mais relevantes.",
+      "item": [
+        {
+          "name": "✅ GET /cidades/CE — Padrão (10 cidades)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type deve ser application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "",
+                  "pm.test('Resposta deve ter campo uf igual a CE', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.uf).to.eql('CE');",
+                  "});",
+                  "",
+                  "pm.test('Resposta deve ter campo cidades como array', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.cidades).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test('Array cidades deve ter 10 itens (limite padrão)', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.cidades).to.have.lengthOf(10);",
+                  "});",
+                  "",
+                  "pm.test('quantidade_retornada deve ser 10', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.quantidade_retornada).to.eql(10);",
+                  "});",
+                  "",
+                  "pm.test('Cada cidade deve ter campo nome', function () {",
+                  "    const cidades = pm.response.json().cidades;",
+                  "    cidades.forEach(function(cidade) {",
+                  "        pm.expect(cidade).to.have.property('nome');",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test('Resposta deve conter campo consultado_em', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('consultado_em');",
+                  "});",
+                  "",
+                  "pm.test('Tempo de resposta abaixo de 5000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cidades/CE",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "cidades", "CE"]
+            },
+            "description": "Lista as **10 primeiras cidades** do Ceará (limite padrão).\n\n**Resposta esperada (HTTP 200):**\n```json\n{\n  \"uf\": \"CE\",\n  \"quantidade_retornada\": 10,\n  \"cidades\": [\n    { \"nome\": \"Abaiara\" },\n    ...\n  ],\n  \"consultado_em\": \"2025-03-15T14:30:00Z\"\n}\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK — CE padrão 10 cidades",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cidades/CE",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "cidades", "CE"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"uf\": \"CE\",\n  \"quantidade_retornada\": 10,\n  \"cidades\": [\n    { \"nome\": \"Abaiara\" },\n    { \"nome\": \"Acarape\" },\n    { \"nome\": \"Acaraú\" },\n    { \"nome\": \"Acopiara\" },\n    { \"nome\": \"Aiuaba\" },\n    { \"nome\": \"Alcântaras\" },\n    { \"nome\": \"Altaneira\" },\n    { \"nome\": \"Alto Santo\" },\n    { \"nome\": \"Amontada\" },\n    { \"nome\": \"Antonina do Norte\" }\n  ],\n  \"consultado_em\": \"2025-03-15T14:30:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "✅ GET /cidades/CE?limite=5 — Limite customizado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Array cidades deve ter exatamente 5 itens', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.cidades).to.have.lengthOf(5);",
+                  "});",
+                  "",
+                  "pm.test('quantidade_retornada deve ser 5', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.quantidade_retornada).to.eql(5);",
+                  "});",
+                  "",
+                  "pm.test('uf deve ser CE', function () {",
+                  "    pm.expect(pm.response.json().uf).to.eql('CE');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cidades/CE?limite=5",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "cidades", "CE"],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "5",
+                  "description": "Número de cidades a retornar (1-100)"
+                }
+              ]
+            },
+            "description": "Lista as **5 primeiras cidades** do Ceará usando o parâmetro `?limite=5`."
+          },
+          "response": [
+            {
+              "name": "200 OK — CE com limite=5",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cidades/CE?limite=5",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "cidades", "CE"],
+                  "query": [{ "key": "limite", "value": "5" }]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"uf\": \"CE\",\n  \"quantidade_retornada\": 5,\n  \"cidades\": [\n    { \"nome\": \"Abaiara\" },\n    { \"nome\": \"Acarape\" },\n    { \"nome\": \"Acaraú\" },\n    { \"nome\": \"Acopiara\" },\n    { \"nome\": \"Aiuaba\" }\n  ],\n  \"consultado_em\": \"2025-03-15T14:30:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "✅ GET /cidades/SP — São Paulo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('uf deve ser SP', function () {",
+                  "    pm.expect(pm.response.json().uf).to.eql('SP');",
+                  "});",
+                  "",
+                  "pm.test('Array cidades não deve estar vazio', function () {",
+                  "    pm.expect(pm.response.json().cidades.length).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cidades/SP",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "cidades", "SP"]
+            },
+            "description": "Lista cidades de **São Paulo**."
+          },
+          "response": []
+        },
+        {
+          "name": "✅ GET /cidades/RJ — Rio de Janeiro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('uf deve ser RJ', function () {",
+                  "    pm.expect(pm.response.json().uf).to.eql('RJ');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cidades/RJ",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "cidades", "RJ"]
+            },
+            "description": "Lista cidades do **Rio de Janeiro**."
+          },
+          "response": []
+        },
+        {
+          "name": "✅ GET /cidades/AM?limite=20 — Amazonas (20 cidades)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('uf deve ser AM', function () {",
+                  "    pm.expect(pm.response.json().uf).to.eql('AM');",
+                  "});",
+                  "",
+                  "pm.test('Deve retornar 20 cidades', function () {",
+                  "    pm.expect(pm.response.json().cidades).to.have.lengthOf(20);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cidades/AM?limite=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "cidades", "AM"],
+              "query": [
+                { "key": "limite", "value": "20" }
+              ]
+            },
+            "description": "Lista **20 cidades** do **Amazonas** — testa limite acima do padrão."
+          },
+          "response": []
+        },
+        {
+          "name": "✅ GET /cidades/MG?limite=1 — Limite mínimo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Deve retornar exatamente 1 cidade', function () {",
+                  "    pm.expect(pm.response.json().cidades).to.have.lengthOf(1);",
+                  "});",
+                  "",
+                  "pm.test('quantidade_retornada deve ser 1', function () {",
+                  "    pm.expect(pm.response.json().quantidade_retornada).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cidades/MG?limite=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "cidades", "MG"],
+              "query": [
+                { "key": "limite", "value": "1" }
+              ]
+            },
+            "description": "Testa o **limite mínimo** de 1 cidade — valida o boundary inferior do parâmetro `limite`."
+          },
+          "response": []
+        },
+        {
+          "name": "✅ GET /cidades/PR?limite=100 — Limite máximo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Não deve exceder 100 cidades', function () {",
+                  "    pm.expect(pm.response.json().cidades.length).to.be.at.most(100);",
+                  "});",
+                  "",
+                  "pm.test('uf deve ser PR', function () {",
+                  "    pm.expect(pm.response.json().uf).to.eql('PR');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cidades/PR?limite=100",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "cidades", "PR"],
+              "query": [
+                { "key": "limite", "value": "100" }
+              ]
+            },
+            "description": "Testa o **limite máximo** de 100 cidades — valida o boundary superior do parâmetro `limite`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "❌ Cidades — Cenários de Erro",
+      "description": "Testes de erro para o endpoint de listagem de cidades. Valida todos os cenários de validação da sigla de UF.",
+      "item": [
+        {
+          "name": "❌ GET /cidades/ceara — 400 Sigla inválida (5 chars)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Código de erro deve ser SIGLA_UF_INVALIDA', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.codigo).to.eql('SIGLA_UF_INVALIDA');",
+                  "});",
+                  "",
+                  "pm.test('Corpo deve conter campo mensagem', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('mensagem');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cidades/ceara",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "cidades", "ceara"]
+            },
+            "description": "Testa sigla com **mais de 2 letras** (nome completo do estado).\n\n**Erro esperado (HTTP 400):**\n```json\n{\n  \"codigo\": \"SIGLA_UF_INVALIDA\",\n  \"mensagem\": \"Sigla do estado deve ter exatamente 2 letras\"\n}\n```"
+          },
+          "response": [
+            {
+              "name": "400 Bad Request — SIGLA_UF_INVALIDA",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cidades/ceara",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "cidades", "ceara"]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"codigo\": \"SIGLA_UF_INVALIDA\",\n  \"mensagem\": \"Sigla do estado deve ter exatamente 2 letras\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "❌ GET /cidades/C — 400 Sigla inválida (1 char)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Código de erro deve ser SIGLA_UF_INVALIDA', function () {",
+                  "    pm.expect(pm.response.json().codigo).to.eql('SIGLA_UF_INVALIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cidades/C",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "cidades", "C"]
+            },
+            "description": "Testa sigla com **apenas 1 caractere** — boundary inferior da validação."
+          },
+          "response": []
+        },
+        {
+          "name": "❌ GET /cidades/XX — 404 UF não encontrada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Código de erro deve ser UF_NAO_ENCONTRADA', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.codigo).to.eql('UF_NAO_ENCONTRADA');",
+                  "});",
+                  "",
+                  "pm.test('Corpo deve conter campo mensagem', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('mensagem');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cidades/XX",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "cidades", "XX"]
+            },
+            "description": "Testa sigla com 2 letras mas que **não existe** como estado brasileiro.\n\n**Erro esperado (HTTP 404):**\n```json\n{\n  \"codigo\": \"UF_NAO_ENCONTRADA\",\n  \"mensagem\": \"Estado 'XX' não encontrado\"\n}\n```"
+          },
+          "response": [
+            {
+              "name": "404 Not Found — UF_NAO_ENCONTRADA",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/cidades/XX",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "cidades", "XX"]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"codigo\": \"UF_NAO_ENCONTRADA\",\n  \"mensagem\": \"Estado 'XX' não encontrado\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "❌ GET /cidades/ZZ — 404 UF fictícia",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Código de erro deve ser UF_NAO_ENCONTRADA', function () {",
+                  "    pm.expect(pm.response.json().codigo).to.eql('UF_NAO_ENCONTRADA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cidades/ZZ",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "cidades", "ZZ"]
+            },
+            "description": "Segundo teste de UF inexistente."
+          },
+          "response": []
+        },
+        {
+          "name": "❌ GET /cidades/SP?limite=0 — 400 Limite inválido (zero)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Resposta deve indicar erro de validação', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('codigo');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cidades/SP?limite=0",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "cidades", "SP"],
+              "query": [
+                { "key": "limite", "value": "0" }
+              ]
+            },
+            "description": "Testa `limite=0` — abaixo do mínimo permitido (1). Deve retornar **HTTP 400**."
+          },
+          "response": []
+        },
+        {
+          "name": "❌ GET /cidades/SP?limite=101 — 400 Limite acima do máximo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status HTTP deve ser 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Resposta deve indicar erro de validação', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('codigo');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cidades/SP?limite=101",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "cidades", "SP"],
+              "query": [
+                { "key": "limite", "value": "101" }
+              ]
+            },
+            "description": "Testa `limite=101` — acima do máximo permitido (100). Deve retornar **HTTP 400**."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
